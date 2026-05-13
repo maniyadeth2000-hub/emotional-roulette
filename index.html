@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotional Roulette</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Open+Sans:wght@400;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #1a1a2e;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            text-align: center;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            color: #ffffff;
+        }
+
+        h1 span {
+            display: block;
+        }
+
+        .emoji-display {
+            font-size: 7rem;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+            transition: transform 0.15s ease;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emoji-display.spinning {
+            animation: pulse 0.12s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.08); }
+        }
+
+        .emotion-description {
+            font-family: 'Open Sans', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #e0e0e0;
+            text-align: center;
+            margin-bottom: 2.5rem;
+            min-height: 2rem;
+            letter-spacing: 0.02em;
+        }
+
+        #spin-button {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            padding: 0.85rem 3.5rem;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #e94560, #c81d4e);
+            color: #ffffff;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 20px rgba(233, 69, 96, 0.35);
+        }
+
+        #spin-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 28px rgba(233, 69, 96, 0.5);
+        }
+
+        #spin-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 12px rgba(233, 69, 96, 0.3);
+        }
+
+        #spin-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            .emoji-display {
+                font-size: 5rem;
+            }
+            .emotion-description {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1><span>EMOTIONAL</span><span>ROULETTE</span></h1>
+    <div class="emoji-display" id="emoji-display">😎</div>
+    <div class="emotion-description" id="emotion-description">Cool</div>
+    <button id="spin-button">SPIN</button>
+
+
+
+    <script>
+        const emotions = [
+            { emoji: '😆', label: 'Happy' },
+            { emoji: '😢', label: 'Sad' },
+            { emoji: '😠', label: 'Angry' },
+            { emoji: '😨', label: 'Scared' },
+            { emoji: '🤢', label: 'Disgusted' },
+            { emoji: '😎', label: 'Cool' },
+            { emoji: '😕', label: 'Confused' },
+            { emoji: '😑', label: 'Bored' },
+            { emoji: '😬', label: 'Guilty' },
+            { emoji: '😢', label: 'Unhappy' },
+            { emoji: '😲', label: 'Surprised' },
+            { emoji: '🥰', label: 'Loved' },
+            { emoji: '😤', label: 'Frustrated' },
+            { emoji: '😴', label: 'Sleepy' },
+            { emoji: '🤔', label: 'Thoughtful' },
+            { emoji: '😳', label: 'Embarrassed' },
+            { emoji: '😏', label: 'Smug' },
+            { emoji: '🥺', label: 'Pleading' },
+            { emoji: '😇', label: 'Innocent' },
+            { emoji: '🤩', label: 'Starstruck' },
+            { emoji: '😤', label: 'Determined' },
+            { emoji: '😌', label: 'Relieved' },
+            { emoji: '🫣', label: 'Shy' },
+            { emoji: '😶', label: 'Speechless' }
+        ];
+
+        const emojiDisplay = document.getElementById('emoji-display');
+        const emotionDescription = document.getElementById('emotion-description');
+        const spinButton = document.getElementById('spin-button');
+
+        let isSpinning = false;
+
+        spinButton.addEventListener('click', () => {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinButton.disabled = true;
+            emojiDisplay.classList.add('spinning');
+
+            const totalTicks = 25 + Math.floor(Math.random() * 10);
+            let tick = 0;
+
+            function cycle() {
+                const randomIndex = Math.floor(Math.random() * emotions.length);
+                const emotion = emotions[randomIndex];
+                emojiDisplay.textContent = emotion.emoji;
+                emotionDescription.textContent = emotion.label;
+
+                tick++;
+
+                if (tick < totalTicks) {
+                    // Slow down gradually: start at 50ms, end around 250ms
+                    const progress = tick / totalTicks;
+                    const delay = 50 + (progress * progress * 200);
+                    setTimeout(cycle, delay);
+                } else {
+                    // Final pick
+                    const finalIndex = Math.floor(Math.random() * emotions.length);
+                    const finalEmotion = emotions[finalIndex];
+                    emojiDisplay.textContent = finalEmotion.emoji;
+                    emotionDescription.textContent = finalEmotion.label;
+                    emojiDisplay.classList.remove('spinning');
+                    isSpinning = false;
+                    spinButton.disabled = false;
+                }
+            }
+
+            cycle();
+        });
+    </script>
+
+</body>
+</html>
